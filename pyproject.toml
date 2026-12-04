@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cassava_lakehouse"
+version = "0.1.0"
+description = "Medallion lakehouse on Databricks for a 12-factory cassava starch manufacturer (Bronze/Silver/Gold, Delta Lake, star schema, data quality)."
+readme = "README.md"
+requires-python = ">=3.10"
+# PySpark is provided by the Databricks runtime; install it locally via the [dev] extra.
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pyspark==3.5.3",
+    "pytest>=8",
+    "ruff>=0.6",
+    "build>=1.2",
+]
+
+# Entry points used by python_wheel_task in resources/cassava_medallion.job.yml
+[project.scripts]
+cassava-generate = "cassava_lakehouse.jobs:generate_main"
+cassava-bronze = "cassava_lakehouse.jobs:bronze_main"
+cassava-silver = "cassava_lakehouse.jobs:silver_main"
+cassava-gold = "cassava_lakehouse.jobs:gold_main"
+cassava-local = "cassava_lakehouse.jobs:local_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]

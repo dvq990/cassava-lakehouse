@@ -1,0 +1,55 @@
+resources:
+  jobs:
+    cassava_medallion:
+      name: cassava-medallion
+      description: Landing CSV -> Bronze -> Silver (DQ) -> Gold star schema + price-control mart
+      max_concurrent_runs: 1
+      schedule:
+        # Daily after the factories' morning weighbridge export (Vietnam time). Paused in dev.
+        quartz_cron_expression: "0 30 6 * * ?"
+        timezone_id: Asia/Ho_Chi_Minh
+        pause_status: PAUSED
+      parameters:
+        - name: generate_batch
+          default: "1"
+
+      tasks:
+        - task_key: generate_sample_data
+          environment_key: default
+          python_wheel_task:
+            package_name: cassava_lakehouse
+            entry_point: cassava-generate
+            parameters: ["--catalog", "${var.catalog}", "--schema", "${var.schema}",
+                         "--batch", "{{job.parameters.generate_batch}}", "--run-id", "{{job.run_id}}"]
+
+        - task_key: bronze
+          depends_on: [{task_key: generate_sample_data}]
+          environment_key: default
+          python_wheel_task:
+            package_name: cassava_lakehouse
+            entry_point: cassava-bronze
+            parameters: ["--catalog", "${var.catalog}", "--schema", "${var.schema}", "--run-id", "{{job.run_id}}"]
+
+        - task_key: silver
+          depends_on: [{task_key: bronze}]
+          environment_key: default
+          python_wheel_task:
+            package_name: cassava_lakehouse
+            entry_point: cassava-silver
+            parameters: ["--catalog", "${var.catalog}", "--schema", "${var.schema}", "--run-id", "{{job.run_id}}"]
+
+        - task_key: gold
+          depends_on: [{task_key: silver}]
+          environment_key: default
+          python_wheel_task:
+            package_name: cassava_lakehouse
+            entry_point: cassava-gold
+            parameters: ["--catalog", "${var.catalog}", "--schema", "${var.schema}", "--run-id", "{{job.run_id}}",
+                         "--price-spread-alert-pct", "${var.price_spread_alert_pct}"]
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"
+            dependencies:
+              - ../dist/*.whl

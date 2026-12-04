@@ -1,0 +1,48 @@
+# Databricks Asset Bundle: one job, two targets (dev/prod), serverless compute.
+#   databricks bundle validate -t dev
+#   databricks bundle deploy   -t dev
+#   databricks bundle run      -t dev cassava_medallion --params generate_batch=1
+bundle:
+  name: cassava_lakehouse
+
+include:
+  - resources/*.yml
+
+artifacts:
+  default:
+    type: whl
+    build: python -m build --wheel
+    path: .
+    # Serverless caches environments by wheel path; a fresh version per deploy avoids stale code.
+    dynamic_version: true
+
+variables:
+  catalog:
+    description: Unity Catalog catalog (Databricks Free Edition ships with "workspace")
+    default: workspace
+  schema:
+    description: Schema that holds every layer of this lakehouse
+    default: cassava_dev
+  price_spread_alert_pct:
+    description: Price spread (percent) above which the purchase-price mart raises an alert
+    default: "5"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://<your-workspace>.cloud.databricks.com
+
+  prod:
+    mode: production
+    workspace:
+      host: https://<your-workspace>.cloud.databricks.com
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      schema: cassava
+    resources:
+      jobs:
+        cassava_medallion:
+          schedule:
+            pause_status: UNPAUSED
