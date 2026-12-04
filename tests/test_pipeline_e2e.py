@@ -89,11 +89,15 @@ def test_late_price_corrections_win(spark, lake):
     with open(path, encoding="utf-8") as fh:
         corrections = {r["ticket_id"]: float(r["unit_price_vnd_per_kg"]) for r in csv.DictReader(fh)}
     s = t(spark, env, C.SILVER_RECEIPTS).filter(F.col("ticket_id").isin(list(corrections)))
-    rows = s.select("ticket_id", "unit_price_vnd_per_kg", "updated_at").collect()
+    rows = s.select(
+        "ticket_id",
+        "unit_price_vnd_per_kg",
+        F.date_format("updated_at", "yyyy-MM-dd HH:mm:ss").alias("updated_at"),
+    ).collect()
     assert len(rows) == len(corrections) > 0
     for r in rows:
         assert r.unit_price_vnd_per_kg == corrections[r.ticket_id]
-        assert r.updated_at == dt.datetime(2026, 10, 12, 9, 0)
+        assert r.updated_at == "2026-10-12 09:00:00"  # session time zone, independent of the machine
 
 
 def test_unknown_supplier_is_kept_flagged_and_mapped_to_unknown_member(spark, lake):

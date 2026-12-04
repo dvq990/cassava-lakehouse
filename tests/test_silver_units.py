@@ -24,12 +24,18 @@ def test_standardize_handles_vietnamese_exports(spark):
         columns={"starch_content_pct": "double", "weigh_in_at": "timestamp", "factory_code": "string"},
         rules=lambda: [],
     )
-    rows = S.standardize(df, spec).collect()
+    # Compare wall-clock text in the Spark session time zone: collect() converts timestamps to the
+    # machine's local zone, which differs between a laptop (UTC+7) and a CI runner (UTC).
+    rows = (
+        S.standardize(df, spec)
+        .withColumn("weigh_in_local", F.date_format("weigh_in_at", "yyyy-MM-dd HH:mm"))
+        .collect()
+    )
 
     assert rows[0].starch_content_pct == 28.5  # comma decimal from Excel
     assert rows[0].factory_code == "F01"  # trimmed
     assert rows[1].starch_content_pct is None  # bad value -> NULL, no ANSI crash
-    assert rows[0].weigh_in_at == rows[1].weigh_in_at == dt.datetime(2026, 10, 1, 7, 15)  # both formats
+    assert rows[0].weigh_in_local == rows[1].weigh_in_local == "2026-10-01 07:15"  # both formats
     assert rows[1].factory_code is None and rows[2].weigh_in_at is None
 
 
