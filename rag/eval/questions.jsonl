@@ -1,0 +1,18 @@
+{"question": "Độ ẩm tối đa của tinh bột đạt chuẩn là bao nhiêu?", "doc_id": "tieu-chuan-chat-luong-tinh-bot", "section": "Độ ẩm"}
+{"question": "pH chuẩn của tinh bột sắn nằm trong khoảng nào?", "doc_id": "tieu-chuan-chat-luong-tinh-bot", "section": "Độ pH"}
+{"question": "Độ trắng tối thiểu là bao nhiêu phần trăm?", "doc_id": "tieu-chuan-chat-luong-tinh-bot", "section": "Độ trắng và độ mịn"}
+{"question": "Lô lệch chuẩn có bị cách ly không?", "doc_id": "tieu-chuan-chat-luong-tinh-bot", "section": "Lô lệch chuẩn khác dữ liệu lỗi"}
+{"question": "Cân bì là gì và khối lượng tịnh tính thế nào?", "doc_id": "quy-trinh-can-nguyen-lieu", "section": "Cân tổng và cân bì"}
+{"question": "Khối lượng thanh toán được trừ tạp chất ra sao?", "doc_id": "quy-trinh-can-nguyen-lieu", "section": "Trừ tạp chất"}
+{"question": "Xe nằm trong nhà máy quá lâu thì sao?", "doc_id": "quy-trinh-can-nguyen-lieu", "section": "Thời gian xe trong nhà máy"}
+{"question": "Giá mua quy đổi về độ bột bao nhiêu để so sánh giữa các nhà máy?", "doc_id": "chinh-sach-gia-mua-nguyen-lieu", "section": "Quy đổi giá về 30% độ bột"}
+{"question": "Chênh giá bao nhiêu phần trăm thì gửi cảnh báo cho phòng mua?", "doc_id": "chinh-sach-gia-mua-nguyen-lieu", "section": "Ngưỡng cảnh báo chênh giá"}
+{"question": "Nhà máy trả giá cao phải giải thích trong bao lâu?", "doc_id": "chinh-sach-gia-mua-nguyen-lieu", "section": "Xử lý cảnh báo"}
+{"question": "Xuất kho vật tư theo nguyên tắc nào?", "doc_id": "quy-trinh-kho-vat-tu", "section": "Xuất kho theo FIFO"}
+{"question": "Kho vật tư kiểm kê khi nào?", "doc_id": "quy-trinh-kho-vat-tu", "section": "Kiểm kê"}
+{"question": "Khi nào phiếu cân bị đưa vào quarantine?", "doc_id": "xu-ly-du-lieu-loi", "section": "Khi nào dữ liệu bị cách ly"}
+{"question": "Ai sửa dòng dữ liệu bị cách ly và trong mấy ngày?", "doc_id": "xu-ly-du-lieu-loi", "section": "Ai sửa và trong bao lâu"}
+{"question": "Nhà cung cấp chưa có trong danh mục thì xử lý thế nào?", "doc_id": "xu-ly-du-lieu-loi", "section": "Nhà cung cấp chưa có trong danh mục"}
+{"question": "Bột bị ướt quá mức thì có đạt không?", "doc_id": "tieu-chuan-chat-luong-tinh-bot", "section": "Độ ẩm", "kind": "paraphrase"}
+{"question": "Hàng mua về trước thì dùng trước phải không?", "doc_id": "quy-trinh-kho-vat-tu", "section": "Xuất kho theo FIFO", "kind": "paraphrase"}
+{"question": "Bao lâu thì đếm lại hàng trong kho một lần?", "doc_id": "quy-trinh-kho-vat-tu", "section": "Kiểm kê", "kind": "paraphrase"}

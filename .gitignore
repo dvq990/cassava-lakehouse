@@ -9,3 +9,13 @@ __pycache__/
 spark-warehouse/
 metastore_db/
 derby.log
+
+# local demo outputs
+data/
+*.duckdb
+*.duckdb.wal
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+rag/index/
+airflow_home/

@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: int_receipts_checked
+    columns:
+      - name: dq_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['PASS', 'WARN', 'QUARANTINE']

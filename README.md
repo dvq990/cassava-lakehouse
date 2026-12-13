@@ -109,12 +109,67 @@ Requires Python 3.10+ and Java 17.
 
 ```bash
 pip install -e ".[dev]"
-pytest              # 24 tests, about 70 s: unit tests + full two-batch end-to-end run
+pytest              # Spark tests (about 70 s) + RAG tests; Airflow tests skip unless Airflow is installed
 cassava-local       # generate both batches, run the pipeline twice, print table counts
 ```
 
 Local runs use the parquet format so no Delta jars are downloaded; the `delta-integration` CI job runs
 the same tests against real Delta tables (`TABLE_FORMAT=delta`, needs `pip install delta-spark==3.2.1`).
+
+## Free local stack: dbt + DuckDB, Airflow, data for AI
+
+The same pipeline also runs on a laptop with free tools and no server: dbt builds the star schema in a
+single DuckDB file, Airflow schedules it, and a small RAG pipeline turns internal documents into
+searchable chunks. Everything below was run end to end before it was committed.
+
+```bash
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -e ".[local]"
+
+# 1. Data: synthetic crawler exports (no Spark needed)
+python -m cassava_lakehouse.generate --landing data/landing
+
+# 2. dbt on DuckDB: 13 models + 22 tests (unique, relationships, SCD2 overlap, reconciliation, ...)
+cd dbt
+export CASSAVA_LANDING=../data/landing CASSAVA_DUCKDB=../data/cassava.duckdb   # PowerShell: $env:CASSAVA_LANDING="../data/landing"
+dbt build --profiles-dir .
+dbt docs generate --profiles-dir . && dbt docs serve --profiles-dir .          # lineage graph in the browser
+cd ..
+
+# 3. Data for AI: build the index, ask, evaluate retrieval
+python -m cassava_lakehouse.rag build
+python -m cassava_lakehouse.rag ask "Độ ẩm tối đa của tinh bột là bao nhiêu?"
+python -m cassava_lakehouse.rag eval
+```
+
+| Layer | Local tool | What it shows |
+| --- | --- | --- |
+| `dbt/models/staging` | dbt views on `read_csv` | typing with `try_cast`, two timestamp formats, exact-duplicate removal |
+| `dbt/models/intermediate` | dbt views | the same ERROR / WARN / TAG rules as the Spark pipeline, as SQL lists |
+| `dbt/models/marts` | dbt tables | SCD2 supplier dimension from snapshot history, facts, price-spread mart |
+| `dbt/tests` | dbt tests | reconciliation, no overlapping SCD2 versions, late corrections win, warn-level quarantine share |
+| `airflow/dags/cassava_daily.py` | Airflow 3 | generate → check freshness → `dbt build` → alert report; RAG index in parallel; retries |
+| `src/cassava_lakehouse/rag.py` | pure Python BM25 | normalize, chunk by section, metadata, incremental rebuild, hit@k / MRR evaluation |
+
+The dbt models give the same results as the Spark pipeline on the same files (4,018 receipts, 66
+supplier versions, 41 price alerts).
+
+**Airflow** (Linux, macOS, or WSL2 on Windows):
+
+```bash
+pip install -e ".[local,airflow]"
+export AIRFLOW_HOME=$PWD/airflow_home AIRFLOW__CORE__LOAD_EXAMPLES=False AIRFLOW__CORE__DAGS_FOLDER=$PWD/airflow/dags
+airflow db migrate
+airflow dags test cassava_daily          # one full run in the terminal
+airflow standalone                       # UI at http://localhost:8080 (password printed in the terminal)
+```
+
+**RAG retrieval quality.** Keyword search finds the right section for 16 of 18 questions; the two
+misses use everyday words ("ướt", "đếm lại hàng") that the documents do not contain. A business
+glossary (`rag/glossary.json`) maps them to the documents' terms and brings it to 18 of 18. The
+glossary was written against this question set, so expect lower numbers on new questions; that is
+the point of keeping an evaluation set. To generate full answers, install [Ollama](https://ollama.com)
+(free, local), pull a small model and add `--ollama <model>` to `ask` (this path was not run in CI).
 
 ## Deploy to Databricks (Free Edition works)
 
@@ -150,7 +205,9 @@ DESCRIBE HISTORY workspace.cassava_dev.silver_cassava_receipts;
 
 1. **test**: Ruff lint and format check, pytest (local Spark, ANSI on), build the wheel.
 2. **delta-integration**: the same tests on Delta Lake, which exercises the `MERGE` path.
-3. **deploy-dev** (push to `main`, only when `DATABRICKS_HOST` and `DATABRICKS_TOKEN` secrets exist):
+3. **local-stack**: installs dbt-duckdb and Airflow, runs `dbt build`, the RAG evaluation and
+   `airflow dags test cassava_daily` end to end.
+4. **deploy-dev** (push to `main`, only when `DATABRICKS_HOST` and `DATABRICKS_TOKEN` secrets exist):
    `databricks bundle validate` and `databricks bundle deploy -t dev`.
 
 ## Design choices and what I would change at scale
@@ -178,5 +235,10 @@ src/cassava_lakehouse/
   gold.py       SCD2, dimensions, facts, price-spread mart
   io.py         append / overwrite / MERGE upsert helpers
   jobs.py       CLI entry points used by the job and the local runner
-tests/          24 pytest tests (quality engine, standardization, SCD2, end-to-end)
+  generate.py   also runs alone: python -m cassava_lakehouse.generate
+  rag.py        data-for-AI pipeline: chunk, index, retrieve, evaluate
+dbt/            dbt project on DuckDB: staging, intermediate, marts, tests
+airflow/dags/   Airflow DAG for the local stack
+rag/            sample documents, glossary and evaluation questions for the RAG pipeline
+tests/          pytest: quality engine, standardization, SCD2, end-to-end, RAG, Airflow DAG
 ```

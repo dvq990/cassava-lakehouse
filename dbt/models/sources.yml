@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: landing
+    description: CSV files exported by the factory crawlers (synthetic data). Read in place, all columns as text.
+    tables:
+      - name: weigh_tickets
+        description: One row per weighbridge ticket of fresh cassava roots.
+        config:
+          meta:
+            external_location: "read_csv('{{ env_var('CASSAVA_LANDING', '../data/landing') }}/weigh_tickets/*.csv', all_varchar = true, header = true, filename = true)"
+      - name: starch_batches
+        description: Lab results per production batch of starch.
+        config:
+          meta:
+            external_location: "read_csv('{{ env_var('CASSAVA_LANDING', '../data/landing') }}/starch_batches/*.csv', all_varchar = true, header = true, filename = true)"
+      - name: factories
+        config:
+          meta:
+            external_location: "read_csv('{{ env_var('CASSAVA_LANDING', '../data/landing') }}/reference/factories/*.csv', all_varchar = true, header = true, filename = true)"
+      - name: suppliers
+        description: Supplier master data, one file per snapshot date.
+        config:
+          meta:
+            external_location: "read_csv('{{ env_var('CASSAVA_LANDING', '../data/landing') }}/reference/suppliers/*.csv', all_varchar = true, header = true, filename = true)"

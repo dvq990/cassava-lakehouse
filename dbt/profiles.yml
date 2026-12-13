@@ -1,0 +1,8 @@
+# Local, free: one DuckDB file, no server. Override the path with CASSAVA_DUCKDB.
+cassava:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('CASSAVA_DUCKDB', 'cassava.duckdb') }}"
+      threads: 4

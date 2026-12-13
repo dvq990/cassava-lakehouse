@@ -1,0 +1,84 @@
+version: 2
+
+models:
+  - name: dim_factory
+    description: One row per factory plus an unknown member ('-1').
+    columns:
+      - name: factory_key
+        data_tests: [unique, not_null]
+
+  - name: dim_supplier
+    description: SCD Type 2 supplier dimension; one row per version of a supplier.
+    columns:
+      - name: supplier_key
+        data_tests: [unique, not_null]
+
+  - name: dim_date
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+  - name: fct_cassava_receipt
+    description: One row per weighbridge ticket (latest valid version).
+    columns:
+      - name: ticket_id
+        data_tests: [unique, not_null]
+      - name: factory_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_factory')
+                field: factory_key
+      - name: supplier_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_supplier')
+                field: supplier_key
+      - name: date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: net_weight_kg
+        data_tests:
+          - between:
+              arguments:
+                min_value: 1
+                max_value: 40000
+      - name: dq_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['PASS', 'WARN']
+
+  - name: fct_starch_batch_quality
+    columns:
+      - name: batch_id
+        data_tests: [unique, not_null]
+      - name: ph
+        data_tests:
+          - between:
+              arguments:
+                min_value: 0
+                max_value: 14
+
+  - name: mart_supplier_price_spread
+    columns:
+      - name: n_factories
+        data_tests:
+          - between:
+              arguments:
+                min_value: 2
+                max_value: 12
+
+  - name: receipts_quarantine
+    description: Should stay small. A warning (not a failure) fires when more than 5% of tickets are rejected.
+    data_tests:
+      - share_of_rows_below:
+          arguments:
+            compare_to: ref('stg_weigh_tickets')
+            max_share: 0.05
+          config:
+            severity: warn

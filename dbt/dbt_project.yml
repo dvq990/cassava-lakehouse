@@ -1,0 +1,21 @@
+name: cassava
+version: "1.0.0"
+config-version: 2
+profile: cassava
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+clean-targets: ["target", "logs"]
+
+models:
+  cassava:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+
+flags:
+  send_anonymous_usage_stats: false

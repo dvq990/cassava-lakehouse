@@ -18,6 +18,15 @@ dev = [
     "ruff>=0.6",
     "build>=1.2",
 ]
+# Free local stack: dbt on DuckDB (no server) and the RAG pipeline.
+local = [
+    "dbt-duckdb>=1.11,<2",
+    "duckdb>=1.1",
+]
+# Airflow runs on Linux/macOS, and on Windows through WSL2.
+airflow = [
+    "apache-airflow>=3.1,<4",
+]
 
 # Entry points used by python_wheel_task in resources/cassava_medallion.job.yml
 [project.scripts]

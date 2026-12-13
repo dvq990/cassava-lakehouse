@@ -246,3 +246,19 @@ def generate_batch(landing_path: str, batch: int) -> dict[str, int]:
         )
         counts["weigh_tickets"] += len(resend) + len(corrections)
     return counts
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Pure-Python entry point (no Spark needed): python -m cassava_lakehouse.generate --landing data/landing"""
+    import argparse
+
+    p = argparse.ArgumentParser(description="Write synthetic landing CSV files")
+    p.add_argument("--landing", default="data/landing")
+    p.add_argument("--batch", default="all", help="1, 2 or all")
+    a = p.parse_args(argv)
+    for b in [1, 2] if a.batch == "all" else [int(a.batch)]:
+        print(f"[generate] batch {b}: {generate_batch(a.landing, b)}")
+
+
+if __name__ == "__main__":
+    main()
