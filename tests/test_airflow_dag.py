@@ -14,7 +14,7 @@ DAGS = Path(__file__).resolve().parents[1] / "airflow" / "dags"
 
 @pytest.fixture(scope="module")
 def dag():
-    bag = DagBag(dag_folder=str(DAGS), include_examples=False)
+    bag = DagBag(dag_folder=str(DAGS))  # examples are off via AIRFLOW__CORE__LOAD_EXAMPLES
     assert bag.import_errors == {}
     return bag.get_dag("cassava_daily")
 
